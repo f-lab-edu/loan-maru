@@ -58,8 +58,8 @@ class AccountClientTest {
     List<LoanAccount> accounts = accountClient.findByCustCi(CUST_CI);
 
     assertThat(accounts).containsExactly(
-            new LoanAccount(ProductCode.L01, "01"),
-            new LoanAccount(ProductCode.L03, "02"));
+            new LoanAccount("110012345678", ProductCode.L01, "01"),
+            new LoanAccount("110000000002", ProductCode.L03, "02"));
     server.verify();
   }
 
