@@ -37,6 +37,9 @@ public class FixedLoanAccountRepository implements LoanAccountRepository {
               account("110000000003", custCi, "L01", "09"));
       case "CI-DELINQUENT" -> List.of(account("110000000004", custCi, "L03", "01"));
       case "CI-DELINQUENCY-ERROR" -> List.of(account("110000000005", custCi, "L03", "01"));
+      case "CI-DSR-REDUCE" -> List.of(account("110000000006", custCi, "L03", "01", 6_000_000L));
+      case "CI-DSR-REJECT" -> List.of(account("110000000007", custCi, "L03", "01", 10_000_000L));
+      case "CI-DELINQUENT-ONGOING" -> List.of(account("110000000008", custCi, "L03", "01"));
       case "CI-ACCOUNT-ERROR" -> throw new ApplicationException(ErrorCode.SYSTEM_ERROR);
       default -> List.of();
     };
@@ -44,6 +47,15 @@ public class FixedLoanAccountRepository implements LoanAccountRepository {
 
   private static LoanAccount account(
           String accountNo, String custCi, String productTypeCode, String accountStatusCode) {
+    return account(accountNo, custCi, productTypeCode, accountStatusCode, 2_496_000L);
+  }
+
+  private static LoanAccount account(
+          String accountNo,
+          String custCi,
+          String productTypeCode,
+          String accountStatusCode,
+          long annualRepaymentAmount) {
     return new LoanAccount(
             accountNo,
             custCi,
@@ -52,7 +64,7 @@ public class FixedLoanAccountRepository implements LoanAccountRepository {
             10_000_000L,
             8_000_000L,
             new BigDecimal("6.2"),
-            2_496_000L,
+            annualRepaymentAmount,
             LocalDate.of(2025, 3, 1),
             LocalDate.of(2030, 3, 1),
             "A"
