@@ -38,7 +38,7 @@ class AccountClientTest {
   }
 
   @Test
-  @DisplayName("계정계 전문으로 계좌를 조회하고 모르는 상품 유형의 계좌는 건너뛴다.")
+  @DisplayName("계정계 전문으로 계좌와 연간 원리금을 조회하고 모르는 상품 유형의 계좌는 건너뛴다.")
   void findByCustCi() {
     server.expect(requestTo(BASE_URL + "/if/loan/inqLoanAcctList"))
             .andExpect(method(HttpMethod.POST))
@@ -48,9 +48,9 @@ class AccountClientTest {
                       "resultCode": "0000",
                       "resultMsg": "정상",
                       "acctList": [
-                        {"acctNo": "110012345678", "prdtTpCd": "L01", "acctStCd": "01", "loanAmt": 30000000},
-                        {"acctNo": "110000000002", "prdtTpCd": "L03", "acctStCd": "02"},
-                        {"acctNo": "110000000009", "prdtTpCd": "X99", "acctStCd": "01"}
+                        {"acctNo": "110012345678", "prdtTpCd": "L01", "acctStCd": "01", "loanAmt": 30000000, "annRpyAmt": 7488000},
+                        {"acctNo": "110000000002", "prdtTpCd": "L03", "acctStCd": "02", "annRpyAmt": 0},
+                        {"acctNo": "110000000009", "prdtTpCd": "X99", "acctStCd": "01", "annRpyAmt": 1000000}
                       ]
                     }
                     """, MediaType.APPLICATION_JSON));
@@ -58,8 +58,8 @@ class AccountClientTest {
     List<LoanAccount> accounts = accountClient.findByCustCi(CUST_CI);
 
     assertThat(accounts).containsExactly(
-            new LoanAccount("110012345678", ProductCode.L01, "01"),
-            new LoanAccount("110000000002", ProductCode.L03, "02"));
+            new LoanAccount("110012345678", ProductCode.L01, "01", 7_488_000L),
+            new LoanAccount("110000000002", ProductCode.L03, "02", 0L));
     server.verify();
   }
 

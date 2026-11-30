@@ -45,8 +45,8 @@ class ScreeningServiceDelinquencyTest {
   @DisplayName("모든 자사 계좌번호로 한 번에 조회해 기준 기간 안의 기준 일수 이상 연체가 있으면 거절한다.")
   void rejectsRecentDelinquency() {
     ScreeningService service = service(
-            List.of(new LoanAccount("110000000004", ProductCode.L03, "01"),
-                    new LoanAccount("110000000006", ProductCode.L01, "02")),
+            List.of(new LoanAccount("110000000004", ProductCode.L03, "01", 0L),
+                    new LoanAccount("110000000006", ProductCode.L01, "02", 0L)),
             List.of(new Delinquency(TODAY.minusDays(30), 35)));
 
     assertThat(service.checkDelinquency(CUST_CI)).isFalse();
@@ -57,7 +57,7 @@ class ScreeningServiceDelinquencyTest {
   @DisplayName("기준 기간보다 오래된 연체만 있으면 통과한다.")
   void passesOldDelinquency() {
     ScreeningService service = service(
-            List.of(new LoanAccount("110000000004", ProductCode.L03, "01")),
+            List.of(new LoanAccount("110000000004", ProductCode.L03, "01", 0L)),
             List.of(new Delinquency(TODAY.minusMonths(6).minusDays(1), 90)));
 
     assertThat(service.checkDelinquency(CUST_CI)).isTrue();

@@ -35,6 +35,6 @@ class DuplicateLoanRuleTest {
   }
 
   private static LoanAccount account(ProductCode productCode, String statusCode) {
-    return new LoanAccount("110000000001", productCode, statusCode);
+    return new LoanAccount("110000000001", productCode, statusCode, 0L);
   }
 }
