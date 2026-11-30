@@ -1,5 +1,6 @@
 package me.ngyu.loanmaru.application.externalloan.api;
 
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -38,11 +39,34 @@ class ExternalLoanControllerTest {
             .andExpect(jsonPath("$.loanList[0].institutionCd").value("B004"));
   }
 
+  @Test
+  @DisplayName("DSR 감액 테스트 고객은 연간 원리금 800만 원인 타사 신용대출 1건을 돌려준다.")
+  void inquireDsrReduce() throws Exception {
+    inquire("CI-DSR-REDUCE")
+            .andExpect(jsonPath("$.status").value("SUCCESS"))
+            .andExpect(jsonPath("$.loanList", hasSize(1)))
+            .andExpect(jsonPath("$.loanList[0].institutionCd").value("B004"))
+            .andExpect(jsonPath("$.loanList[0].loanTpCd").value("CREDIT"))
+            .andExpect(jsonPath("$.loanList[0].annualRepaymentAmount").value(8_000_000L));
+  }
+
+  @Test
+  @DisplayName("DSR 거절 테스트 고객은 연간 원리금 1,200만 원인 타사 신용대출 1건을 돌려준다.")
+  void inquireDsrReject() throws Exception {
+    inquire("CI-DSR-REJECT")
+            .andExpect(jsonPath("$.status").value("SUCCESS"))
+            .andExpect(jsonPath("$.loanList", hasSize(1)))
+            .andExpect(jsonPath("$.loanList[0].institutionCd").value("B004"))
+            .andExpect(jsonPath("$.loanList[0].loanTpCd").value("CREDIT"))
+            .andExpect(jsonPath("$.loanList[0].annualRepaymentAmount").value(12_000_000L));
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {
           "CI-DUPLICATE",
           "CI-CLOSED",
           "CI-DELINQUENT",
+          "CI-DELINQUENT-ONGOING",
           "CI-ACCOUNT-ERROR",
           "CI-DELINQUENCY-ERROR",
           "CI-UNKNOWN"
