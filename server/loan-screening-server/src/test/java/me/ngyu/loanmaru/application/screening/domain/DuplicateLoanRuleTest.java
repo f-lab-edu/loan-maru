@@ -25,12 +25,16 @@ class DuplicateLoanRuleTest {
     return Stream.of(
             Arguments.of("계좌가 없으면 통과한다", List.of(), true),
             Arguments.of("같은 유형 정상 계좌가 1건이면 거절한다",
-                    List.of(new LoanAccount(ProductCode.L01, "01")), false),
+                    List.of(account(ProductCode.L01, "01")), false),
             Arguments.of("같은 유형이라도 완제·해지 계좌는 세지 않아 통과한다",
-                    List.of(new LoanAccount(ProductCode.L01, "02"),
-                            new LoanAccount(ProductCode.L01, "09")), true),
+                    List.of(account(ProductCode.L01, "02"),
+                            account(ProductCode.L01, "09")), true),
             Arguments.of("다른 유형의 정상 계좌는 세지 않아 통과한다",
-                    List.of(new LoanAccount(ProductCode.L03, "01")), true)
+                    List.of(account(ProductCode.L03, "01")), true)
     );
+  }
+
+  private static LoanAccount account(ProductCode productCode, String statusCode) {
+    return new LoanAccount("110000000001", productCode, statusCode, 0L);
   }
 }

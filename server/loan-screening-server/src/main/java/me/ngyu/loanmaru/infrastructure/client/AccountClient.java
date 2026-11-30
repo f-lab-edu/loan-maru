@@ -64,7 +64,8 @@ public class AccountClient implements LoanAccounts {
     return Arrays.stream(ProductCode.values())
             .filter(code -> code.name().equals(account.prdtTpCd()))
             .findFirst()
-            .map(code -> new LoanAccount(code, account.acctStCd()));
+            .map(code -> new LoanAccount(
+                    account.acctNo(), code, account.acctStCd(), account.annRpyAmt()));
   }
 
   private record LoanAccountListRequest(String custCi) {
@@ -77,6 +78,6 @@ public class AccountClient implements LoanAccounts {
   ) {
   }
 
-  private record Account(String acctNo, String prdtTpCd, String acctStCd) {
+  private record Account(String acctNo, String prdtTpCd, String acctStCd, long annRpyAmt) {
   }
 }
