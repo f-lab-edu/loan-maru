@@ -69,6 +69,7 @@ class ScreeningServiceDelinquencyTest {
       requestedAccountNos.add(accountNos);
       return found;
     };
-    return new ScreeningService(loanAccounts, delinquencies, CATALOG, CLOCK);
+    return new ScreeningService(
+            loanAccounts, delinquencies, custCi -> 0L, CATALOG, CLOCK);
   }
 }
