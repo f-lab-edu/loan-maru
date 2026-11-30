@@ -77,6 +77,39 @@ class LoanAccountControllerTest {
   }
 
   @Test
+  @DisplayName("DSR 감액 테스트 고객은 연간 원리금 600만 원인 정상 L03 계좌를 돌려준다.")
+  void dsrReduceCustomer() throws Exception {
+    findByCustCi("CI-DSR-REDUCE")
+            .andExpect(jsonPath("$.acctList.length()").value(1))
+            .andExpect(jsonPath("$.acctList[0].acctNo").value("110000000006"))
+            .andExpect(jsonPath("$.acctList[0].prdtTpCd").value("L03"))
+            .andExpect(jsonPath("$.acctList[0].acctStCd").value("01"))
+            .andExpect(jsonPath("$.acctList[0].annRpyAmt").value(6_000_000));
+  }
+
+  @Test
+  @DisplayName("DSR 거절 테스트 고객은 연간 원리금 1,000만 원인 정상 L03 계좌를 돌려준다.")
+  void dsrRejectCustomer() throws Exception {
+    findByCustCi("CI-DSR-REJECT")
+            .andExpect(jsonPath("$.acctList.length()").value(1))
+            .andExpect(jsonPath("$.acctList[0].acctNo").value("110000000007"))
+            .andExpect(jsonPath("$.acctList[0].prdtTpCd").value("L03"))
+            .andExpect(jsonPath("$.acctList[0].acctStCd").value("01"))
+            .andExpect(jsonPath("$.acctList[0].annRpyAmt").value(10_000_000));
+  }
+
+  @Test
+  @DisplayName("진행 중 연체 테스트 고객은 기본 연간 원리금의 정상 L03 계좌를 돌려준다.")
+  void ongoingDelinquentCustomer() throws Exception {
+    findByCustCi("CI-DELINQUENT-ONGOING")
+            .andExpect(jsonPath("$.acctList.length()").value(1))
+            .andExpect(jsonPath("$.acctList[0].acctNo").value("110000000008"))
+            .andExpect(jsonPath("$.acctList[0].prdtTpCd").value("L03"))
+            .andExpect(jsonPath("$.acctList[0].acctStCd").value("01"))
+            .andExpect(jsonPath("$.acctList[0].annRpyAmt").value(2_496_000));
+  }
+
+  @Test
   @DisplayName("계정계 오류 테스트 고객은 resultCode 9999와 null 계좌 목록을 돌려준다.")
   void accountErrorCustomer() throws Exception {
     findByCustCi("CI-ACCOUNT-ERROR")
