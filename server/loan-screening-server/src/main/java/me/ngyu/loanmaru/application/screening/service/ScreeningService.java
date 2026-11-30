@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.ngyu.loanmaru.application.product.domain.LoanProduct;
 import me.ngyu.loanmaru.application.product.domain.LoanProductCatalogRepository;
 import me.ngyu.loanmaru.application.product.domain.ProductCode;
 import me.ngyu.loanmaru.application.product.domain.ScreeningThresholds;
@@ -13,6 +14,11 @@ import me.ngyu.loanmaru.application.screening.domain.DelinquencyRule;
 import me.ngyu.loanmaru.application.screening.domain.DuplicateLoanRule;
 import me.ngyu.loanmaru.application.screening.domain.LoanAccount;
 import me.ngyu.loanmaru.application.screening.domain.LoanAccounts;
+import me.ngyu.loanmaru.application.screening.domain.ProductLimitResult;
+import me.ngyu.loanmaru.application.screening.domain.ProductLimitRule;
+import me.ngyu.loanmaru.application.screening.domain.ScreeningApplicant;
+import me.ngyu.loanmaru.common.exception.ApplicationException;
+import me.ngyu.loanmaru.common.exception.ErrorCode;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -44,5 +50,18 @@ public class ScreeningService {
             LocalDate.now(clock),
             thresholds.delinquencyLookbackMonths(),
             thresholds.delinquencyMinOverdueDays());
+  }
+
+  public ProductLimitResult checkProductLimit(ProductCode product, ScreeningApplicant applicant) {
+    LoanProduct loanProduct = findCurrentProduct(product);
+    return ProductLimitRule.judge(
+            loanProduct.getEligibility(), loanProduct.getMaxLimitAmount(), applicant);
+  }
+
+  private LoanProduct findCurrentProduct(ProductCode product) {
+    return loanProductCatalogRepository.findCurrent().products().stream()
+            .filter(loanProduct -> loanProduct.getProductCode() == product)
+            .findFirst()
+            .orElseThrow(() -> new ApplicationException(ErrorCode.VALIDATION_ERROR));
   }
 }
